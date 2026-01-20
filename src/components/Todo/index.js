@@ -1,5 +1,6 @@
 import { Row, Tag, Checkbox } from 'antd';
-import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { toggleTodo } from '../../redux/todoSlice';
 
 const priorityColorMapping = {
   High: 'red',
@@ -7,11 +8,14 @@ const priorityColorMapping = {
   Low: 'gray',
 };
 
-export default function Todo({ name, prioriry }) {
-  const [checked, setChecked] = useState(false);
+export default function Todo({ id }) {
+  const dispatch = useDispatch();
+
+  const todo = useSelector((state) => state.todo.todoList.find((t) => t.id === id));
+  if (!todo) return null;
 
   const toggleCheckbox = () => {
-    setChecked(!checked);
+    dispatch(toggleTodo(todo.id));
   };
 
   return (
@@ -19,14 +23,14 @@ export default function Todo({ name, prioriry }) {
       justify='space-between'
       style={{
         marginBottom: 3,
-        ...(checked ? { opacity: 0.5, textDecoration: 'line-through' } : {}),
+        ...(todo.completed ? { opacity: 0.5, textDecoration: 'line-through' } : {}),
       }}
     >
-      <Checkbox checked={checked} onChange={toggleCheckbox}>
-        {name}
+      <Checkbox checked={todo.completed} onChange={toggleCheckbox}>
+        {todo.name}
       </Checkbox>
-      <Tag color={priorityColorMapping[prioriry]} style={{ margin: 0 }}>
-        {prioriry}
+      <Tag color={priorityColorMapping[todo.priority]} style={{ margin: 0 }}>
+        {todo.priority}
       </Tag>
     </Row>
   );
